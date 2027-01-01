@@ -8,6 +8,9 @@ Small python script creating JSON out of a Q/A text file.
 
 2. run 'python simplequiz_interpreter.py title.txt'
 
+Add `--collapse-spaces` to replace runs of spaces in chapters, questions and
+answers with one space. By default the original spacing is preserved.
+
 Output will be stored in data.js. Do as you please with it(for example, see https://github.com/tomfa/distsys)
 
 ## FORMAT:

@@ -19,6 +19,9 @@
 '''
 
 
+import re
+
+
 class Question:
     """Et spørsmål"""
     def __init__(self, number, question):
@@ -40,7 +43,7 @@ class Question:
         self.chapter = chapter
 
 
-def readQuiz(path):
+def readQuiz(path, collapse_spaces=False):
     f = open(path, 'r')
     lines = f.read().split('\n')
     questions = []
@@ -51,6 +54,9 @@ def readQuiz(path):
     qnum = -1
     for line in lines:
         line = line.strip().replace('"', '\\"')
+
+        if collapse_spaces:
+            line = re.sub(r' {2,}', ' ', line)
 
         if is_ignorable(line):
             continue
@@ -107,15 +113,15 @@ def line_defines_chapter(line):
 
 
 if __name__ == "__main__":
-    import sys
+    import argparse
 
-    exams = {}
-    args = sys.argv[1:]
-    if not args:
-        print("Usage: Run as 'python flash_interpreter.py myfile.txt'")
-        sys.exit()
-    
-    questions, chapters = readQuiz(args[0])
+    parser = argparse.ArgumentParser()
+    parser.add_argument('path')
+    parser.add_argument('--collapse-spaces', action='store_true',
+                        help='Replace repeated spaces with a single space')
+    args = parser.parse_args()
+
+    questions, chapters = readQuiz(args.path, args.collapse_spaces)
     f = open('data.js', 'w')
     f.write('var chapters = [')
     for i in range(len(chapters)):
@@ -132,5 +138,5 @@ if __name__ == "__main__":
         f.write('   "answer":"' + q.explaination + '"\n')
         f.write('},\n\n')
     f.write('];')
-    print "We're fine. totes fine."
-    print "Output saved as data.js"
+    print("We're fine. totes fine.")
+    print("Output saved as data.js")
